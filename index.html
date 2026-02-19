@@ -1,1 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 LED Control</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background-color: #f4f4f9; margin: 0; }
+        .card { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; }
+        h1 { color: #333; }
+        .btn { padding: 15px 30px; font-size: 1.2rem; border: none; border-radius: 8px; cursor: pointer; transition: 0.3s; margin: 10px; color: white; }
+        .on { background-color: #4CAF50; }
+        .on:hover { background-color: #45a049; }
+        .off { background-color: #f44336; }
+        .off:hover { background-color: #da190b; }
+        #status { margin-top: 15px; font-weight: bold; color: #666; }
+    </style>
+</head>
+<body>
 
+    <div class="card">
+        <h1>ESP32 Control</h1>
+        <button class="btn on" onclick="setLED(1)">Turn ON</button>
+        <button class="btn off" onclick="setLED(0)">Turn OFF</button>
+        <div id="status">Waiting for Firebase...</div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // TODO: Replace with your project's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const ledRef = ref(db, 'led_status');
+
+        // Function to update Firebase
+        window.setLED = (value) => {
+            set(ledRef, value)
+                .then(() => console.log("Data sent!"))
+                .catch((error) => alert("Error: " + error.message));
+        };
+
+        // Listen for changes to show real-time status on the web page
+        onValue(ledRef, (snapshot) => {
+            const data = snapshot.val();
+            document.getElementById("status").innerText = 
+                "Current LED State: " + (data === 1 ? "ON" : "OFF");
+        });
+    </script>
+</body>
+</html>
